@@ -1,0 +1,33 @@
+@startuml "Запись"
+skinparam maxmessagesize 150
+
+actor "Клиент" as Client
+participant "Booking API" as API
+database "Database" as DB
+participant "SMS Gateway" as SMS
+
+note over Client, SMS
+  <b>Запись на услугу (Happy Path)</b>
+end note
+
+Client -> API: 1. Выбрать мастера и время
+activate API
+
+API -> DB: 2. Заблокировать слот
+activate DB
+DB --> API: слот заблокирован
+deactivate DB
+
+API -> DB: 3. Создать бронь (PENDING)
+DB --> API: bookingId
+deactivate DB
+
+API -[dashed]-> SMS: 4. <<async>> Отправить код
+activate SMS
+SMS -[dashed]-> API: ACK
+deactivate SMS
+
+API --> Client: 5. "Введите код из SMS"
+deactivate API
+
+@enduml

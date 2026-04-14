@@ -1,0 +1,39 @@
+@startuml "Запись: Ошибка конфликта"
+skinparam maxmessagesize 120
+skinparam sequenceMessageAlign center
+
+actor "Клиент" as Client
+participant "UI" as UI
+participant "API" as API
+database "БД" as DB
+
+note over Client, DB
+  <b>Use-case: Ошибка записи</b>
+  Сценарий: Слот только что заняли
+end note
+
+Client -> UI: Выбрать слот "10:00"
+activate UI
+
+UI -> API: POST /bookings/reserve {slot: "10:00"}
+activate API
+
+API -> DB: Проверить статус слота
+activate DB
+DB --> API: Ошибка: Статус "ЗАНЯТ"
+deactivate DB
+
+note right of API
+  Race condition:\nДругой пользователь\nзанял этот слот
+end note
+
+API --> UI: 409 Conflict\n{error: "Slot busy"}
+deactivate API
+
+UI --> Client: "Это время только что заняли!"
+deactivate UI
+
+note right of Client
+  ⚠️ Реакция:\n• Показать ошибку\n• Кнопка "Обновить слоты"
+end note
+@enduml
