@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package booking;
+
+service BookingService {
+  // Unary RPC: создание брони
+  rpc CreateBooking(CreateBookingRequest) returns (CreateBookingResponse);
+  
+  // Unary RPC: получение брони по ID
+  rpc GetBooking(GetBookingRequest) returns (Booking);
+  
+  // Unary RPC: подтверждение брони
+  rpc ConfirmBooking(ConfirmBookingRequest) returns (ConfirmBookingResponse);
+  
+  // Unary RPC: отмена брони
+  rpc CancelBooking(CancelBookingRequest) returns (CancelBookingResponse);
+  
+  // Server-side streaming: поток обновлений статуса брони
+  rpc StreamBookingStatus(StreamBookingStatusRequest) returns (stream BookingStatusUpdate);
+  
+  // Client-side streaming: массовое создание броней
+  rpc BatchCreateBookings(stream CreateBookingRequest) returns (BatchCreateBookingsResponse);
+}
+
+// ========== Сообщения для CreateBooking ==========
+message CreateBookingRequest {
+  string client_phone = 1;
+  string client_name = 2;
+  string master_id = 3;
+  string service_id = 4;
+  string slot_time = 5;  // ISO format: 2026-04-24T14:00:00
+}
+
+message CreateBookingResponse {
+  string booking_id = 1;
+  string status = 2;
+  string confirmation_code = 3;
+}
+
+// ========== Сообщения для GetBooking ==========
+message GetBookingRequest {
+  string booking_id = 1;
+}
+
+message Booking {
+  string id = 1;
+  string client_phone = 2;
+  string client_name = 3;
+  string master_id = 4;
+  string service_id = 5;
+  string slot_time = 6;
+  string status = 7;
+  string created_at = 8;
+  string confirmed_at = 9;
+}
+
+// ========== Сообщения для ConfirmBooking ==========
+message ConfirmBookingRequest {
+  string booking_id = 1;
+  string confirmation_code = 2;
+}
+
+message ConfirmBookingResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// ========== Сообщения для CancelBooking ==========
+message CancelBookingRequest {
+  string booking_id = 1;
+  string reason = 2;
+  string cancelled_by = 3;
+}
+
+message CancelBookingResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// ========== Сообщения для Streaming ==========
+message StreamBookingStatusRequest {
+  string booking_id = 1;
+}
+
+message BookingStatusUpdate {
+  string booking_id = 1;
+  string old_status = 2;
+  string new_status = 3;
+  string updated_at = 4;
+  string message = 5;
+}
+
+// ========== Сообщения для BatchCreateBookings ==========
+message BatchCreateBookingsResponse {
+  int32 total = 1;
+  int32 succeeded = 2;
+  int32 failed = 3;
+  repeated string booking_ids = 4;
+  repeated string errors = 5;
+}
